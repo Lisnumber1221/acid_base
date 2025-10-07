@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Acid-Base Quiz</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f0f8ff;
+        padding: 10px;
+        margin: 0;
+      }
+      .quiz-container {
+        max-width: 100%;
+        margin: auto;
+        background: #fff;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px #aaa;
+      }
+      h2 {
+        text-align: center;
+        font-size: 1.5em;
+      }
+      .question {
+        margin-bottom: 20px;
+        font-size: 1em;
+      }
+      input[type="radio"] {
+        margin: 5px 10px 5px 0;
+        transform: scale(1.2);
+      }
+      input[type="text"] {
+        width: 100%;
+        padding: 10px;
+        font-size: 1em;
+        margin-bottom: 10px;
+        border-radius: 5px;
+        border: 1px solid #ccc;
+      }
+      button {
+        display: block;
+        width: 100%;
+        padding: 12px;
+        font-size: 1em;
+        background: #4caf50;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        margin-top: 10px;
+      }
+      button:hover {
+        background: #45a049;
+        cursor: pointer;
+      }
+      .result {
+        background: #e0ffe0;
+        padding: 15px;
+        border-radius: 10px;
+        margin-top: 20px;
+        font-size: 1em;
+      }
+      hr {
+        border: 0.5px solid #ccc;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="quiz-container">
+      <h2>Acid-Base Quiz</h2>
+      <div id="nameInputDiv">
+        <label for="username">Enter your name: </label>
+        <input type="text" id="username" required placeholder="Your name" />
+        <button onclick="startQuiz()">Start Quiz</button>
+      </div>
+
+      <form id="quizForm" style="display: none">
+        <div id="questionsDiv"></div>
+        <button type="button" onclick="submitQuiz()">Submit Quiz</button>
+      </form>
+
+      <div id="resultDiv"></div>
+    </div>
+
+    <script>
+      const quizData = [
+        {
+          q: "Which of the following is an Arrhenius acid?",
+          options: ["NaOH", "HCl", "NH3", "CH4"],
+          answer: 1,
+          explanation: "HCl releases H+ in water, so it is an Arrhenius acid.",
+        },
+        {
+          q: "Which is a Brønsted-Lowry base?",
+          options: ["HCl", "NH3", "H2O", "CO2"],
+          answer: 1,
+          explanation: "NH3 accepts a proton, making it a Brønsted-Lowry base.",
+        },
+        {
+          q: "Which compound is a Lewis acid?",
+          options: ["BF3", "NH3", "NaOH", "CH4"],
+          answer: 0,
+          explanation:
+            "BF3 can accept an electron pair, making it a Lewis acid.",
+        },
+        {
+          q: "Which is an Arrhenius base?",
+          options: ["H2SO4", "NaOH", "HCl", "CH3COOH"],
+          answer: 1,
+          explanation:
+            "NaOH releases OH- in water, making it an Arrhenius base.",
+        },
+        {
+          q: "H2O can act as a Brønsted-Lowry base when reacting with:",
+          options: ["HCl", "NaOH", "CH4", "CO2"],
+          answer: 0,
+          explanation:
+            "H2O accepts a proton from HCl, acting as a Brønsted-Lowry base.",
+        },
+        {
+          q: "NH4+ is a Brønsted-Lowry:",
+          options: ["acid", "base", "Lewis acid", "Lewis base"],
+          answer: 0,
+          explanation:
+            "NH4+ can donate a proton, so it is a Brønsted-Lowry acid.",
+        },
+        {
+          q: "Which is both a Brønsted-Lowry acid and a Lewis acid?",
+          options: ["HCl", "BF3", "NH3", "NaOH"],
+          answer: 0,
+          explanation:
+            "HCl can donate a proton and accept an electron pair in some reactions.",
+        },
+        {
+          q: "Which is a Lewis base?",
+          options: ["AlCl3", "BF3", "NH3", "HCl"],
+          answer: 2,
+          explanation:
+            "NH3 donates a lone pair of electrons, making it a Lewis base.",
+        },
+        {
+          q: "HCl in water forms H3O+, making HCl a:",
+          options: [
+            "Arrhenius acid",
+            "Arrhenius base",
+            "Lewis base",
+            "Lewis acid",
+          ],
+          answer: 0,
+          explanation:
+            "HCl releases H+ ions in water, classifying it as an Arrhenius acid.",
+        },
+        {
+          q: "OH- is a:",
+          options: [
+            "Arrhenius acid",
+            "Arrhenius base",
+            "Brønsted acid",
+            "Lewis acid",
+          ],
+          answer: 1,
+          explanation:
+            "OH- releases OH- ions in water, so it's an Arrhenius base.",
+        },
+        {
+          q: "Which can act as both acid and base (amphoteric)?",
+          options: ["H2O", "NaOH", "HCl", "CH4"],
+          answer: 0,
+          explanation: "H2O can donate or accept a proton.",
+        },
+        {
+          q: "CH3COOH acts as a Brønsted-Lowry:",
+          options: ["acid", "base", "Lewis acid", "Lewis base"],
+          answer: 0,
+          explanation:
+            "CH3COOH donates a proton, so it's a Brønsted-Lowry acid.",
+        },
+        {
+          q: "AlCl3 reacts with Cl- to form AlCl4-, AlCl3 is a:",
+          options: [
+            "Arrhenius acid",
+            "Brønsted base",
+            "Lewis acid",
+            "Lewis base",
+          ],
+          answer: 2,
+          explanation:
+            "AlCl3 accepts an electron pair, making it a Lewis acid.",
+        },
+        {
+          q: "NaOH reacts with HCl, NaOH is a:",
+          options: [
+            "Arrhenius base",
+            "Brønsted acid",
+            "Lewis acid",
+            "Lewis base",
+          ],
+          answer: 0,
+          explanation:
+            "NaOH releases OH- in water, making it an Arrhenius base.",
+        },
+        {
+          q: "H2SO4 can donate two protons, so it's a:",
+          options: [
+            "Arrhenius acid",
+            "Brønsted base",
+            "Lewis acid",
+            "Lewis base",
+          ],
+          answer: 0,
+          explanation:
+            "H2SO4 releases H+ ions, classifying it as an Arrhenius acid.",
+        },
+        {
+          q: "NH3 accepts H+, making it a:",
+          options: [
+            "Arrhenius acid",
+            "Arrhenius base",
+            "Brønsted-Lowry base",
+            "Lewis acid",
+          ],
+          answer: 2,
+          explanation: "NH3 accepts a proton, so it's a Brønsted-Lowry base.",
+        },
+        {
+          q: "BF3 reacts with NH3, BF3 is a:",
+          options: [
+            "Lewis acid",
+            "Lewis base",
+            "Arrhenius acid",
+            "Arrhenius base",
+          ],
+          answer: 0,
+          explanation:
+            "BF3 accepts an electron pair from NH3, making it a Lewis acid.",
+        },
+        {
+          q: "HCO3- can act as a Brønsted-Lowry:",
+          options: ["acid", "base", "Lewis acid", "Lewis base"],
+          answer: 0,
+          explanation:
+            "HCO3- can donate a proton, acting as a Brønsted-Lowry acid.",
+        },
+        {
+          q: "Which is a Brønsted-Lowry acid in water?",
+          options: ["H2O", "HCl", "NH3", "NaOH"],
+          answer: 1,
+          explanation:
+            "HCl donates a proton in water, making it a Brønsted-Lowry acid.",
+        },
+        {
+          q: "Which is a Lewis base?",
+          options: ["BF3", "H2O", "AlCl3", "HCl"],
+          answer: 1,
+          explanation: "H2O donates an electron pair, so it is a Lewis base.",
+        },
+      ];
+
+      function startQuiz() {
+        const name = document.getElementById("username").value.trim();
+        if (name === "") {
+          alert("Please enter your name!");
+          return;
+        }
+        window.userName = name;
+        document.getElementById("nameInputDiv").style.display = "none";
+        document.getElementById("quizForm").style.display = "block";
+        loadQuestions();
+      }
+
+      function loadQuestions() {
+        const questionsDiv = document.getElementById("questionsDiv");
+        quizData.forEach((q, index) => {
+          const qDiv = document.createElement("div");
+          qDiv.classList.add("question");
+          let html = `<p><strong>Q${index + 1}: ${q.q}</strong></p>`;
+          q.options.forEach((opt, i) => {
+            html += `<label><input type="radio" name="q${index}" value="${i}" required> ${opt}</label><br>`;
+          });
+          qDiv.innerHTML = html;
+          questionsDiv.appendChild(qDiv);
+        });
+      }
+
+      function submitQuiz() {
+        let score = 0;
+        let resultsHtml = `<h3>Hello ${window.userName}, here are your results:</h3>`;
+        quizData.forEach((q, index) => {
+          const selected = document.querySelector(
+            `input[name="q${index}"]:checked`
+          );
+          const userAnswer = selected ? parseInt(selected.value) : -1;
+          if (userAnswer === q.answer) score++;
+          resultsHtml += `<div class="result"><strong>Q${index + 1}:</strong> ${
+            q.q
+          }<br>`;
+          resultsHtml += `Your answer: ${
+            userAnswer !== -1 ? q.options[userAnswer] : "No answer"
+          }<br>`;
+          resultsHtml += `Correct answer: ${q.options[q.answer]}<br>`;
+          resultsHtml += `Explanation: ${q.explanation}</div>`;
+        });
+        resultsHtml += `<h2>Score: ${score}/${quizData.length}</h2>`;
+        resultsHtml += `<h3>Congratulations!</h3>`;
+        document.getElementById("resultDiv").innerHTML = resultsHtml;
+        document.getElementById("quizForm").style.display = "none";
+      }
+    </script>
+  </body>
+</html>
